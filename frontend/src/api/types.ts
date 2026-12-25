@@ -11,3 +11,49 @@ export interface Session {
   token: string;
   user: User;
 }
+
+export type RequestStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+
+interface Person {
+  id: string;
+  fullName: string;
+}
+
+export interface VacationRequest {
+  id: string;
+  requester: Person;
+  startDate: string;
+  endDate: string;
+  days: number;
+  reason: string | null;
+  status: RequestStatus;
+  decisionComment: string | null;
+  decidedBy: Person | null;
+  decidedAt: string | null;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RequestEvent {
+  id: string;
+  type: "SUBMITTED" | "EDITED" | "APPROVED" | "REJECTED" | "CANCELLED";
+  actor: Person;
+  changes: Partial<Record<"startDate" | "endDate" | "reason", { from: string | null; to: string | null }>> | null;
+  createdAt: string;
+}
+
+export type RequestDetails = VacationRequest & { events: RequestEvent[] };
+
+export interface Page<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface VacationInput {
+  startDate: string;
+  endDate: string;
+  reason: string;
+}

@@ -23,7 +23,7 @@ export function createAppRouter(store: Store<RootState>, history: RouterHistory 
         children: [
           { path: "", name: "home", redirect: () => homeFor(store.state.auth.user?.role ?? "REQUESTER") },
           {
-            path: "requests",
+            path: "requests/:id?",
             name: "my-requests",
             component: () => import("@/views/MyRequestsView.vue"),
             meta: { roles: ["REQUESTER"], title: "My requests" },
