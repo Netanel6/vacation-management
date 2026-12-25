@@ -2,13 +2,232 @@ openapi: 3.0.3
 info:
   title: Vacation Management API
   version: 0.1.0
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+security:
+  - bearer: []
 paths:
   /health:
     get:
       x-handler: handlers/health#getHealth
       summary: Service and database status
+      security: []
       responses:
         '200':
           description: The database answers
         '503':
           description: The database is unreachable
+  /auth/login:
+    post:
+      x-handler: handlers/auth#login
+      x-inputParser: handlers/auth#parseLogin
+      summary: Exchange email and password for a token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: Token and user
+        '400':
+          description: Missing or invalid fields
+        '401':
+          description: Wrong email or password
+  /auth/me:
+    get:
+      x-handler: handlers/auth#me
+      summary: The signed-in user
+      responses:
+        '200':
+          description: User
+        '401':
+          description: Missing, invalid or expired token
+  # Declared before /vacation-requests/:id, which would otherwise match it.
+  /vacation-requests/mine:
+    get:
+      x-handler: handlers/vacationRequests#listMine
+      x-inputParser: handlers/vacationRequests#parseListMine
+      summary: My requests, newest first (Requester)
+      parameters:
+        - { in: query, name: status, schema: { type: string, enum: [PENDING, APPROVED, REJECTED, CANCELLED] }, description: Cancelled requests are listed only when asked for }
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+        - { in: query, name: pageSize, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+      responses:
+        '200': { description: One page of requests }
+        '400': { description: Invalid filter or page }
+        '403': { description: Not a requester }
+  /vacation-requests:
+    get:
+      x-handler: handlers/vacationRequests#listAll
+      x-inputParser: handlers/vacationRequests#parseListAll
+      summary: All requests, newest first (Validator)
+      parameters:
+        - { in: query, name: status, schema: { type: string, enum: [PENDING, APPROVED, REJECTED, CANCELLED] }, description: Cancelled requests are listed only when asked for }
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+        - { in: query, name: pageSize, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+        - { in: query, name: userId, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: One page of requests }
+        '400': { description: Invalid filter or page }
+        '403': { description: Not a validator }
+    post:
+      x-handler: handlers/vacationRequests#create
+      x-inputParser: handlers/vacationRequests#parseCreate
+      summary: Submit a vacation request (Requester)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [startDate, endDate]
+              properties:
+                startDate: { type: string, format: date }
+                endDate: { type: string, format: date }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '201': { description: Created }
+        '400': { description: Invalid input or dates }
+        '403': { description: Not a requester }
+        '409': { description: Overlaps another request }
+  /vacation-requests/:id:
+    get:
+      x-handler: handlers/vacationRequests#getOne
+      x-inputParser: handlers/vacationRequests#parseId
+      summary: A request and its timeline (owner or Validator)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Request }
+        '403': { description: Not yours }
+        '404': { description: Not found }
+    put:
+      x-handler: handlers/vacationRequests#update
+      x-inputParser: handlers/vacationRequests#parseUpdate
+      summary: Edit a pending request (owner)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [startDate, endDate]
+              properties:
+                startDate: { type: string, format: date }
+                endDate: { type: string, format: date }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '200': { description: Updated }
+        '400': { description: Invalid input or dates }
+        '403': { description: Not yours }
+        '409': { description: Overlap or not pending }
+  /vacation-requests/:id/cancel:
+    post:
+      x-handler: handlers/vacationRequests#cancel
+      x-inputParser: handlers/vacationRequests#parseId
+      summary: Cancel a pending request (owner)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Cancelled }
+        '403': { description: Not yours }
+        '409': { description: Not pending }
+  /vacation-requests/:id/approve:
+    post:
+      x-handler: handlers/vacationRequests#approve
+      x-inputParser: handlers/vacationRequests#parseDecision
+      summary: Approve a pending request (Validator)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: []
+              properties:
+                comment: { type: string, maxLength: 500 }
+                version: { type: integer, description: Version the validator saw }
+      responses:
+        '200': { description: Approved }
+        '403': { description: Not a validator }
+        '409': { description: Not pending or changed meanwhile }
+  /vacation-requests/:id/reject:
+    post:
+      x-handler: handlers/vacationRequests#reject
+      x-inputParser: handlers/vacationRequests#parseDecision
+      summary: Reject a pending request with a comment (Validator)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [comment]
+              properties:
+                comment: { type: string, maxLength: 500 }
+                version: { type: integer, description: Version the validator saw }
+      responses:
+        '200': { description: Rejected }
+        '400': { description: Comment missing }
+        '403': { description: Not a validator }
+        '409': { description: Not pending or changed meanwhile }
+  /users:
+    get:
+      x-handler: handlers/users#list
+      summary: Requesters to filter by (Validator)
+      responses:
+        '200': { description: Requesters }
+        '403': { description: Not a validator }
+  /calendar:
+    get:
+      x-handler: handlers/calendar#getRange
+      x-inputParser: handlers/calendar#parseRange
+      summary: The team's pending and approved vacations in a date range
+      parameters:
+        - { in: query, name: from, required: true, schema: { type: string, format: date } }
+        - { in: query, name: to, required: true, schema: { type: string, format: date }, description: Inclusive, at most 366 days after from }
+      responses:
+        '200': { description: Vacations, without reasons or decision comments }
+        '400': { description: Invalid range }
+  /calendar/export.ics:
+    get:
+      x-handler: handlers/calendar#exportIcs
+      summary: Approved leave as iCalendar (own for a Requester, the team's for a Validator)
+      responses:
+        '200': { description: 'text/calendar file' }
+  /notifications:
+    get:
+      x-handler: handlers/notifications#list
+      summary: My latest 20 notifications and the unread count
+      responses:
+        '200': { description: Notifications }
+  /notifications/read:
+    post:
+      x-handler: handlers/notifications#read
+      x-inputParser: handlers/notifications#parseRead
+      summary: Mark my notifications as read
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: []
+              properties:
+                ids: { type: array, maxItems: 100, items: { type: string, format: uuid }, description: All of them when absent }
+      responses:
+        '200': { description: The remaining unread count }
+        '400': { description: Invalid ids }

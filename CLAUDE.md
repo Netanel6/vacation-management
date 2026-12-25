@@ -34,3 +34,9 @@ Maintain requirements traceability, decisions, progress, blockers and actual ver
 - README covers setup, execution, database, migrations, seeds, tests, architecture, limitations, five additional features and AI usage with a concrete correction example.
 - Git repository ready for sharing; no external sharing or email sending without explicit approval. Remind the user to send the required start and finish emails.
 - All significant decisions are explainable in the technical interview and live-change exercise.
+
+## Git Workflow
+
+- `dev` is the development branch. Do not commit directly to `main` or `dev`.
+- Each block of related requirements from the plan gets its own branch off `dev`, with organized commits, then a pull request into `dev`.
+- A pull request from `dev` into `main` is opened only at agreed stop points, after the user's approval.
