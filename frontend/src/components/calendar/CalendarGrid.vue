@@ -124,7 +124,7 @@ async function key(date: string, event: KeyboardEvent) {
         :key="date"
         :type="isFree ? 'button' : undefined"
         :data-date="date"
-        class="flex items-start border-r p-1 text-left outline-none last:border-r-0 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"
+        class="flex items-start border-r p-1 text-left outline-none last:border-r-0 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring"
         :class="[
           (column === 5 || column === 6) && 'bg-background',
           isFree?.(date) && 'cursor-pointer hover:bg-accent/60',
@@ -144,7 +144,7 @@ async function key(date: string, event: KeyboardEvent) {
           class="grid size-6 place-items-center rounded-full text-sm tabular-nums"
           :class="[
             date === today && 'bg-primary font-bold text-white',
-            date !== today && month && !date.startsWith(month) && 'text-muted-foreground/60',
+            date !== today && month && !date.startsWith(month) && 'text-muted-foreground',
           ]"
           :aria-current="date === today ? 'date' : undefined"
         >
@@ -156,7 +156,7 @@ async function key(date: string, event: KeyboardEvent) {
         v-for="segment in row.segments"
         :key="segment.item.id"
         type="button"
-        class="z-10 mx-0.5 flex min-w-0 items-center rounded-sm border px-1.5 text-left text-xs font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        class="z-10 mx-0.5 flex min-w-0 items-center rounded-sm border px-1.5 text-left text-xs font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring"
         :class="[
           segment.item.status === 'APPROVED'
             ? 'border-approved bg-approved text-white'
@@ -166,6 +166,7 @@ async function key(date: string, event: KeyboardEvent) {
           dragging && 'pointer-events-none',
         ]"
         :style="{ gridColumn: `${segment.start + 1} / span ${segment.span}`, gridRow: segment.lane + 2 }"
+        :title="segment.item.requester.fullName"
         :aria-label="`${segment.item.requester.fullName}, ${formatRange(segment.item.startDate, segment.item.endDate)}, ${segment.item.status.toLowerCase()}`"
         @click="emit('open', segment.item)"
       >
@@ -176,7 +177,7 @@ async function key(date: string, event: KeyboardEvent) {
         <button
           v-if="count"
           type="button"
-          class="z-10 justify-self-start rounded-sm px-2 text-xs font-semibold text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          class="z-10 justify-self-start rounded-sm px-2 text-xs font-semibold text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
           :style="{ gridColumn: column + 1, gridRow: row.lanes + 2 }"
           :aria-label="`${count} more on ${formatDate(row.week[column])}`"
           @click="emit('day', row.week[column])"

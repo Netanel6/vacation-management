@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Skeleton } from "@/components/ui/skeleton";
 import { onDay, weekOf, weeksOfMonth } from "@/lib/calendarLayout";
 import { businessToday, formatDate, formatRange } from "@/lib/dates";
+import { rescueFocus } from "@/lib/focus";
 import { useStore } from "@/store";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -27,6 +28,8 @@ const calendar = computed(() => store.state.calendar);
 const user = computed(() => store.state.auth.user);
 const wide = useMediaQuery("(min-width: 768px)");
 const today = businessToday();
+// Dragging across days works with a mouse only.
+const mouse = useMediaQuery("(pointer: fine)");
 
 // The URL holds the view and the date it shows.
 const view = computed(() => (route.query.view === "week" ? "week" : "month"));
@@ -84,9 +87,10 @@ function openFromList(item: CalendarItem) {
   opened.value = item;
 }
 
-function changed() {
+async function changed() {
   opened.value = null;
-  void load();
+  await load();
+  rescueFocus();
 }
 
 // On a phone one day is always chosen: today when it is on screen, otherwise the first day of the period.
@@ -139,7 +143,13 @@ const phoneDay = computed(() => {
       <span class="pencil h-3 w-6 rounded-sm border border-dashed border-pending" aria-hidden="true" />Pending
     </span>
     <span v-if="canRequest">
-      {{ wide ? "Choose a free day, or drag across several, to ask for time off." : "Choose a day to see who is away." }}
+      {{
+        !wide
+          ? "Choose a day to see who is away."
+          : mouse
+            ? "Choose a free day, or drag across several, to ask for time off."
+            : "Choose a free day to ask for time off."
+      }}
     </span>
   </div>
 

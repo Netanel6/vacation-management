@@ -149,7 +149,7 @@ const pending = computed(() => (list.value.selected?.status === "PENDING" ? list
       <li v-for="request in list.items" :key="request.id">
         <button
           type="button"
-          class="flex w-full items-center gap-3 px-4 py-3.5 text-left outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"
+          class="flex w-full items-center gap-3 px-4 py-3.5 text-left outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring"
           @click="open(request.id)"
         >
           <span class="min-w-0 flex-1 sm:grid sm:grid-cols-[12rem_1fr] sm:items-center sm:gap-4">

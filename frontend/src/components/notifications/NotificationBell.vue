@@ -53,7 +53,14 @@ async function follow({ id, readAt, request }: Notification) {
     <PopoverContent class="w-[min(20rem,calc(100vw-2rem))] bg-card p-0" align="start">
       <div class="flex items-center justify-between gap-3 border-b px-3 py-2">
         <p class="text-sm font-semibold">Notifications</p>
-        <Button v-if="state.unreadCount" variant="ghost" size="sm" @click="store.dispatch('notifications/markRead')">
+        <!-- Stays in place once everything is read, so focus is not lost with it. -->
+        <Button
+          variant="ghost"
+          size="sm"
+          class="aria-disabled:opacity-50"
+          :aria-disabled="!state.unreadCount"
+          @click="state.unreadCount && store.dispatch('notifications/markRead')"
+        >
           Mark all as read
         </Button>
       </div>
@@ -67,7 +74,7 @@ async function follow({ id, readAt, request }: Notification) {
         <li v-for="item in state.items" :key="item.id">
           <button
             type="button"
-            class="flex w-full gap-2 px-3 py-2.5 text-left text-sm outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"
+            class="flex w-full gap-2 px-3 py-2.5 text-left text-sm outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring"
             @click="follow(item)"
           >
             <span class="mt-1.5 size-2 shrink-0 rounded-full" :class="!item.readAt && 'bg-primary'" aria-hidden="true" />

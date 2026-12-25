@@ -18,7 +18,7 @@ const emit = defineEmits<{ day: [date: string] }>();
         v-for="date in weeks.flat()"
         :key="date"
         type="button"
-        class="flex min-h-12 flex-col items-center gap-1 rounded-md py-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        class="flex min-h-12 flex-col items-center gap-1 rounded-md py-1 outline-none focus-visible:ring-3 focus-visible:ring-ring"
         :class="date === selected && 'bg-accent'"
         :aria-pressed="date === selected"
         :aria-label="`${formatDate(date)}, ${onDay(items, date).length} away`"
@@ -28,7 +28,7 @@ const emit = defineEmits<{ day: [date: string] }>();
           class="grid size-7 place-items-center rounded-full text-sm tabular-nums"
           :class="[
             date === today && 'bg-primary font-bold text-white',
-            date !== today && month && !date.startsWith(month) && 'text-muted-foreground/60',
+            date !== today && month && !date.startsWith(month) && 'text-muted-foreground',
           ]"
           :aria-current="date === today ? 'date' : undefined"
         >

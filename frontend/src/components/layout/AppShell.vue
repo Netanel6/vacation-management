@@ -38,7 +38,7 @@ watch(visibility, fetchNotifications, { immediate: true });
           v-for="link in links"
           :key="link.to"
           :to="link.to"
-          class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
           active-class="!bg-accent !text-primary font-semibold"
         >
           <component :is="link.icon" class="size-4" aria-hidden="true" />
@@ -56,7 +56,7 @@ watch(visibility, fetchNotifications, { immediate: true });
       </div>
     </header>
 
-    <main id="main" class="min-w-0 px-4 pb-24 pt-6 md:px-8 md:pb-10 md:pt-8">
+    <main id="main" tabindex="-1" class="outline-none min-w-0 px-4 pb-24 pt-6 md:px-8 md:pb-10 md:pt-8">
       <div class="mx-auto max-w-5xl">
         <RouterView />
       </div>

@@ -36,7 +36,7 @@ async function signOut() {
 <template>
   <DropdownMenu v-if="user">
     <DropdownMenuTrigger
-      class="flex w-full items-center gap-3 rounded-md p-1.5 text-left outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+      class="flex w-full items-center gap-3 rounded-md p-1.5 text-left outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring"
       :aria-label="`Account menu for ${user.fullName}`"
     >
       <span class="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
