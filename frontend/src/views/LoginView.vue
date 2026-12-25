@@ -64,7 +64,7 @@ async function submit() {
               :aria-invalid="Boolean(errors.email)"
               :aria-describedby="errors.email ? 'email-error' : undefined"
             />
-            <p v-if="errors.email" id="email-error" class="text-sm text-destructive">{{ errors.email }}</p>
+            <p v-if="errors.email" id="email-error" role="alert" class="text-sm text-destructive">{{ errors.email }}</p>
           </div>
 
           <div class="space-y-2">
@@ -92,7 +92,7 @@ async function submit() {
                 <Eye v-else aria-hidden="true" />
               </Button>
             </div>
-            <p v-if="errors.password" id="password-error" class="text-sm text-destructive">{{ errors.password }}</p>
+            <p v-if="errors.password" id="password-error" role="alert" class="text-sm text-destructive">{{ errors.password }}</p>
           </div>
 
           <Button type="submit" class="h-11 w-full" :disabled="busy">

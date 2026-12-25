@@ -12,11 +12,13 @@ import AllRequestsView from "../src/views/AllRequestsView.vue";
 vi.mock("../src/api/requests");
 vi.mock("../src/api/notifications");
 
+const DANA = "11111111-1111-4111-8111-111111111111";
+
 beforeEach(() => {
   localStorage.clear();
   document.body.innerHTML = "";
   vi.resetAllMocks();
-  vi.mocked(api.listRequesters).mockResolvedValue([{ id: "u1", fullName: "Dana" }]);
+  vi.mocked(api.listRequesters).mockResolvedValue([{ id: DANA, fullName: "Dana" }]);
   vi.mocked(api.listAll).mockResolvedValue({ items: [], page: 1, pageSize: 10, total: 0 });
 });
 
@@ -26,7 +28,7 @@ function signedIn() {
   return store;
 }
 
-const request = { id: "r1", version: 3, startDate: "2031-01-05", endDate: "2031-01-07", requester: { id: "u1", fullName: "Dana" } };
+const request = { id: "r1", version: 3, startDate: "2031-01-05", endDate: "2031-01-07", requester: { id: DANA, fullName: "Dana" } };
 const button = (label: string) =>
   [...document.body.querySelectorAll("button")].find((element) => element.textContent?.trim() === label)!;
 
@@ -34,11 +36,22 @@ describe("all requests page", () => {
   it("sends the filters and page in the URL to the server", async () => {
     const store = signedIn();
     const router = createAppRouter(store, createMemoryHistory());
-    await router.push("/admin/requests?status=PENDING&user=u1&page=2");
+    await router.push(`/admin/requests?status=PENDING&user=${DANA}&page=2`);
     const wrapper = mount(AllRequestsView, { global: { plugins: [[store, storeKey], router] } });
     await flushPromises();
-    expect(api.listAll).toHaveBeenLastCalledWith({ status: "PENDING", userId: "u1", page: 2 });
+    expect(api.listAll).toHaveBeenLastCalledWith({ status: "PENDING", userId: DANA, page: 2 });
     expect(wrapper.text()).toContain("No requests match these filters");
+  });
+});
+
+describe("a mistyped person in the URL", () => {
+  it("is ignored instead of breaking the list", async () => {
+    const router = createAppRouter(signedIn(), createMemoryHistory());
+    const store = signedIn();
+    await router.push("/admin/requests?user=nope");
+    mount(AllRequestsView, { global: { plugins: [[store, storeKey], router] } });
+    await flushPromises();
+    expect(api.listAll).toHaveBeenLastCalledWith({ status: undefined, userId: undefined, page: 1 });
   });
 });
 

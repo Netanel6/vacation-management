@@ -23,7 +23,7 @@
     "vitest": "^5.1.2"
   },
   "scripts": {
-    "dev": "tsc && cp src/root.yaml dist/ && node dist/index.js --local 8888",
+    "dev": "npm run gen && tsc && cp src/root.yaml dist/ && node dist/index.js --local 8888",
     "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && cef-build",
     "gen": "node node_modules/commoneventframework/dist/script/generateHandlerRegistry.js",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",

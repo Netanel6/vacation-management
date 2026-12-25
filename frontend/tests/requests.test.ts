@@ -72,6 +72,21 @@ describe("requests store", () => {
 });
 
 describe("my requests page", () => {
+  it("says an out-of-range page is empty, even with a status filter", async () => {
+    vi.mocked(api.listMine).mockResolvedValue({ items: [], page: 7, pageSize: 10, total: 1 });
+    const { wrapper } = await open("/requests?status=REJECTED&page=7");
+    expect(wrapper.text()).toContain("This page is empty");
+    expect(wrapper.text()).not.toContain("No rejected requests");
+  });
+
+  it("refetches the list after a notification is followed", async () => {
+    vi.mocked(api.listMine).mockResolvedValue(page(request("a")));
+    const { store } = await open();
+    store.commit("notifications/followed");
+    await flushPromises();
+    expect(api.listMine).toHaveBeenCalledTimes(2);
+  });
+
   it("lists requests with their dates and status", async () => {
     vi.mocked(api.listMine).mockResolvedValue(page(request("a", { reason: "Trip" })));
     const { wrapper } = await open();

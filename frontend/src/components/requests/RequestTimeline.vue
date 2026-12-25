@@ -8,8 +8,8 @@ const VERBS = { SUBMITTED: "Submitted", EDITED: "Edited", APPROVED: "Approved", 
 
 function describe({ changes }: RequestEvent): string[] {
   const lines: string[] = [];
-  if (changes?.startDate) lines.push(`Start date: ${formatDate(changes.startDate.from!)} to ${formatDate(changes.startDate.to!)}`);
-  if (changes?.endDate) lines.push(`End date: ${formatDate(changes.endDate.from!)} to ${formatDate(changes.endDate.to!)}`);
+  if (changes?.startDate) lines.push(`Start date changed from ${formatDate(changes.startDate.from!)} to ${formatDate(changes.startDate.to!)}`);
+  if (changes?.endDate) lines.push(`End date changed from ${formatDate(changes.endDate.from!)} to ${formatDate(changes.endDate.to!)}`);
   if (changes?.reason) lines.push("Reason changed");
   return lines;
 }

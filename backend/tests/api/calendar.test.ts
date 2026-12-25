@@ -36,6 +36,10 @@ const january = "?from=2031-01-01&to=2031-01-31";
 const exported = (token: string) => request("GET", "/calendar/export.ics", { token });
 
 describe("team calendar", () => {
+  it("refuses a year the database does not have", async () => {
+    expect((await calendar("?from=0000-01-01&to=0000-01-02")).status).toBe(400);
+  });
+
   it("shows everyone's pending and approved vacations that touch the range", async () => {
     const before = await stored(dana, "2030-12-28", "2031-01-01");
     const after = await stored(omer, "2031-01-31", "2031-02-03", "PENDING");

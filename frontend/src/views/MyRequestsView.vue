@@ -54,7 +54,7 @@ watch(selectedId, loadSelected, { immediate: true });
 const go = (query: { status?: RequestStatus; page?: number }, id = "") =>
   router.push({
     name: "my-requests",
-    params: { id },
+    params: id ? { id } : {},
     query: { status: query.status, page: query.page && query.page > 1 ? query.page : undefined },
   });
 const open = (id: string) => go({ status: status.value, page: page.value }, id);
@@ -78,6 +78,9 @@ function refresh() {
   void load();
   void loadSelected();
 }
+
+// Following a notification means something changed, so what is behind the sheet is stale too.
+watch(() => store.state.notifications.followed, refresh);
 
 async function saved() {
   // A new request is the newest, so show the top of the unfiltered list.
@@ -157,13 +160,13 @@ const pending = computed(() => (list.value.selected?.status === "PENDING" ? list
     </div>
 
     <div v-else-if="!list.items.length" class="px-6 py-14 text-center">
-      <template v-if="status">
+      <template v-if="list.total">
+        <p class="font-semibold">This page is empty</p>
+        <Button variant="outline" class="mt-4 bg-card" @click="go({ status })">Go to the first page</Button>
+      </template>
+      <template v-else-if="status">
         <p class="font-semibold">No {{ status.toLowerCase() }} requests</p>
         <Button variant="outline" class="mt-4 bg-card" @click="go({})">Show all requests</Button>
-      </template>
-      <template v-else-if="list.total">
-        <p class="font-semibold">This page is empty</p>
-        <Button variant="outline" class="mt-4 bg-card" @click="go({})">Go to the first page</Button>
       </template>
       <template v-else>
         <p class="font-semibold">No requests yet</p>
@@ -176,7 +179,7 @@ const pending = computed(() => (list.value.selected?.status === "PENDING" ? list
       <li v-for="request in list.items" :key="request.id">
         <button
           type="button"
-          class="flex w-full items-center gap-3 px-4 py-3.5 text-left outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"
+          class="flex w-full items-center gap-3 px-4 py-3.5 text-left outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring"
           @click="open(request.id)"
         >
           <span class="min-w-0 flex-1">

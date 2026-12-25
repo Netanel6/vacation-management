@@ -5,6 +5,7 @@ import { addDays, todayIn } from "../domain/dates";
 import { notifyRequester, notifyValidators } from "../services/notificationService";
 import type { RequestStatus, Role } from "../domain/types";
 import { createDataSource } from "./dataSource";
+import { Notification } from "./entities/Notification";
 import { RequestEvent } from "./entities/RequestEvent";
 import { User } from "./entities/User";
 import { VacationRequest } from "./entities/VacationRequest";
@@ -17,6 +18,7 @@ const USERS: { email: string; fullName: string; role: Role }[] = [
   { email: "dana@example.com", fullName: "Dana Levi", role: "REQUESTER" },
   { email: "omer@example.com", fullName: "Omer Katz", role: "REQUESTER" },
   { email: "noa@example.com", fullName: "Noa Cohen", role: "REQUESTER" },
+  { email: "tamar@example.com", fullName: "Tamar Mizrahi", role: "REQUESTER" },
 ];
 
 // [requester email, days from today, length in days, status, reason]. Relative dates keep the demo current.
@@ -34,6 +36,9 @@ const REQUESTS: [string, number, number, RequestStatus, string | null][] = [
   ["noa@example.com", 20, 1, "PENDING", "Exam"],
   ["noa@example.com", 33, 5, "PENDING", null],
   ["noa@example.com", -60, 6, "APPROVED", "Trip"],
+  // Four people are away twelve days from now, so the calendar has a day that overflows.
+  ["tamar@example.com", 12, 2, "APPROVED", null],
+  ["tamar@example.com", 40, 3, "PENDING", "Conference"],
 ];
 
 async function main() {
@@ -53,7 +58,14 @@ async function main() {
       const validator = byEmail.get("maya@example.com")!;
       const today = todayIn(process.env.APP_TIME_ZONE ?? "Asia/Jerusalem");
 
-      for (const [email, offset, days, status, reason] of REQUESTS) {
+      // Everything is saved in one transaction, where the database clock stands still. Histories and
+      // "newest first" need distinct times, so each row gets its own.
+      const now = Date.now();
+      const day = 86_400_000;
+
+      for (const [index, [email, offset, days, status, reason]] of REQUESTS.entries()) {
+        const submittedAt = new Date(now - (offset < 0 ? 14 - offset : REQUESTS.length - index + 1) * day);
+        const closedAt = new Date(submittedAt.getTime() + 3_600_000);
         const requester = byEmail.get(email)!;
         const startDate = addDays(today, offset);
         const decided = status === "APPROVED" || status === "REJECTED";
@@ -65,9 +77,11 @@ async function main() {
           status,
           decisionComment: status === "REJECTED" ? "Too close to the release week" : null,
           decidedById: decided ? validator.id : null,
-          decidedAt: decided ? new Date() : null,
+          decidedAt: decided ? closedAt : null,
+          createdAt: submittedAt,
+          updatedAt: status === "PENDING" ? submittedAt : closedAt,
         });
-        await manager.save(RequestEvent, { requestId: request.id, actorId: requester.id, type: "SUBMITTED" });
+        await manager.save(RequestEvent, { requestId: request.id, actorId: requester.id, type: "SUBMITTED", createdAt: submittedAt });
         if (status === "PENDING") await notifyValidators(manager, request.id);
         if (status === "APPROVED" || status === "REJECTED") await notifyRequester(manager, requester.id, request.id, status);
         if (status !== "PENDING") {
@@ -75,8 +89,11 @@ async function main() {
             requestId: request.id,
             actorId: decided ? validator.id : requester.id,
             type: status,
+            createdAt: closedAt,
           });
         }
+        // A request has one kind of notification: validators while pending, the requester once decided.
+        await manager.update(Notification, { requestId: request.id }, { createdAt: status === "PENDING" ? submittedAt : closedAt });
       }
       console.log(`Seeded ${users.length} users and ${REQUESTS.length} requests`);
     });

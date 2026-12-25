@@ -36,6 +36,10 @@ describe("authentication", () => {
     expect(wrongPassword).toEqual(unknownEmail);
   });
 
+  it("refuses a NUL character instead of failing in the database", async () => {
+    expect((await login({ email: "dana\u0000@example.com", password })).status).toBe(400);
+  });
+
   it("names the missing fields", async () => {
     const { status, body } = await login({});
     expect(status).toBe(400);

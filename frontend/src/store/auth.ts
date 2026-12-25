@@ -43,10 +43,12 @@ export function createAuthModule(): Module<AuthState, unknown> {
       },
       /** Refreshes the stored user once. An expired token is handled by the Axios interceptor. */
       async verify({ commit, state }) {
-        if (!state.token || state.verified) return;
+        const { token } = state;
+        if (!token || state.verified) return;
         try {
           const user = await api.fetchCurrentUser();
-          commit("signedIn", { token: state.token, user });
+          // A sign-out while the answer was on its way wins over it.
+          if (state.token === token) commit("signedIn", { token, user });
         } catch {
           // Offline: keep the session. The pages report their own loading errors.
         }
