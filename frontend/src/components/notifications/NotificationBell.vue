@@ -27,6 +27,7 @@ async function follow({ id, readAt, request }: Notification) {
   if (!readAt) void store.dispatch("notifications/markRead", [id]);
   const name = store.state.auth.user?.role === "VALIDATOR" ? "all-requests" : "my-requests";
   await router.push({ name, params: { id: request.id } });
+  store.commit("notifications/followed");
 }
 </script>
 

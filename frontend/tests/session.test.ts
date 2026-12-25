@@ -61,6 +61,22 @@ describe("session", () => {
     expect(createAppStore().state.auth).toMatchObject({ token: null, user: null });
   });
 
+  it("stays signed out when the check of the stored token answers late", async () => {
+    localStorage.setItem("vacation.session", JSON.stringify({ token: "abc", user }));
+    let answer!: () => void;
+    client.defaults.adapter = (async (config) => {
+      await new Promise<void>((resolve) => (answer = resolve));
+      return { data: user, status: 200, statusText: "", headers: {}, config };
+    }) as AxiosAdapter;
+    const store = createAppStore();
+    const verifying = store.dispatch("auth/verify");
+    await vi.waitFor(() => expect(answer).toBeTypeOf("function"));
+    await store.dispatch("auth/logout");
+    answer();
+    await verifying;
+    expect(store.state.auth).toMatchObject({ token: null, user: null });
+  });
+
   it("ignores a damaged stored session", () => {
     localStorage.setItem("vacation.session", "{oops");
     expect(createAppStore().state.auth.user).toBeNull();
