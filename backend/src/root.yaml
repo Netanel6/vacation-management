@@ -52,3 +52,109 @@ paths:
           description: User
         '401':
           description: Missing, invalid or expired token
+  /vacation-requests:
+    post:
+      x-handler: handlers/vacationRequests#create
+      x-inputParser: handlers/vacationRequests#parseCreate
+      summary: Submit a vacation request (Requester)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [startDate, endDate]
+              properties:
+                startDate: { type: string, format: date }
+                endDate: { type: string, format: date }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '201': { description: Created }
+        '400': { description: Invalid input or dates }
+        '403': { description: Not a requester }
+        '409': { description: Overlaps another request }
+  /vacation-requests/:id:
+    get:
+      x-handler: handlers/vacationRequests#getOne
+      x-inputParser: handlers/vacationRequests#parseId
+      summary: A request and its timeline (owner or Validator)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Request }
+        '403': { description: Not yours }
+        '404': { description: Not found }
+    put:
+      x-handler: handlers/vacationRequests#update
+      x-inputParser: handlers/vacationRequests#parseUpdate
+      summary: Edit a pending request (owner)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [startDate, endDate]
+              properties:
+                startDate: { type: string, format: date }
+                endDate: { type: string, format: date }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '200': { description: Updated }
+        '400': { description: Invalid input or dates }
+        '403': { description: Not yours }
+        '409': { description: Overlap or not pending }
+  /vacation-requests/:id/cancel:
+    post:
+      x-handler: handlers/vacationRequests#cancel
+      x-inputParser: handlers/vacationRequests#parseId
+      summary: Cancel a pending request (owner)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Cancelled }
+        '403': { description: Not yours }
+        '409': { description: Not pending }
+  /vacation-requests/:id/approve:
+    post:
+      x-handler: handlers/vacationRequests#approve
+      x-inputParser: handlers/vacationRequests#parseDecision
+      summary: Approve a pending request (Validator)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: []
+              properties:
+                comment: { type: string, maxLength: 500 }
+                version: { type: integer, description: Version the validator saw }
+      responses:
+        '200': { description: Approved }
+        '403': { description: Not a validator }
+        '409': { description: Not pending or changed meanwhile }
+  /vacation-requests/:id/reject:
+    post:
+      x-handler: handlers/vacationRequests#reject
+      x-inputParser: handlers/vacationRequests#parseDecision
+      summary: Reject a pending request with a comment (Validator)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [comment]
+              properties:
+                comment: { type: string, maxLength: 500 }
+                version: { type: integer, description: Version the validator saw }
+      responses:
+        '200': { description: Rejected }
+        '400': { description: Comment missing }
+        '403': { description: Not a validator }
+        '409': { description: Not pending or changed meanwhile }
