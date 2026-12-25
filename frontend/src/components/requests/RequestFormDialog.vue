@@ -12,8 +12,12 @@ import { useStore } from "@/store";
 import CoverageInsight from "./CoverageInsight.vue";
 import DateRangeField from "./DateRangeField.vue";
 
-/** `request` is the one being edited; without it the form creates a new request. */
-const props = defineProps<{ open: boolean; request?: VacationRequest | null }>();
+/** `request` is the one being edited; without it the form creates a new request, starting from `initialDates`. */
+const props = defineProps<{
+  open: boolean;
+  request?: VacationRequest | null;
+  initialDates?: { startDate: string; endDate: string };
+}>();
 const emit = defineEmits<{ "update:open": [open: boolean]; saved: []; stale: [] }>();
 
 const store = useStore();
@@ -26,8 +30,8 @@ watch(
   () => props.open,
   (open) => {
     if (!open) return;
-    form.startDate = props.request?.startDate ?? "";
-    form.endDate = props.request?.endDate ?? "";
+    form.startDate = props.request?.startDate ?? props.initialDates?.startDate ?? "";
+    form.endDate = props.request?.endDate ?? props.initialDates?.endDate ?? "";
     form.reason = props.request?.reason ?? "";
     errors.value = {};
     failure.value = "";
