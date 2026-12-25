@@ -103,7 +103,7 @@ flowchart LR
 
 `src/index.ts` turns every event into a `CommonEvent`, looks the route up in `root.yaml`, authenticates, runs the input parser and the handler, and maps errors to one envelope. The same handler serves the local server and a Lambda event. Things found while reading CEF, and what was done:
 
-- Its built-in diagnostic routes have no authentication, so they return 404.
+- Its built-in diagnostic routes have no authentication, so they return 404. Only its API page, `/doc`, is served, and not in production.
 - Its preflight allows `*` headers, which does not cover `Authorization`, so the browser never calls the backend cross-origin.
 - Its local server can throw outside the handler and stop the process, so `--local` mode installs process-level handlers.
 - It bundles with an esbuild that ignores decorator metadata, so every TypeORM column declares its type.
