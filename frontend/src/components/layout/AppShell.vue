@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { CalendarDays, ClipboardList } from "@lucide/vue";
-import { computed } from "vue";
+import { useDocumentVisibility, useIntervalFn } from "@vueuse/core";
+import { computed, watch } from "vue";
+import NotificationBell from "@/components/notifications/NotificationBell.vue";
 import { useStore } from "@/store";
 import BrandMark from "./BrandMark.vue";
 import UserMenu from "./UserMenu.vue";
@@ -12,6 +14,12 @@ const links = computed(() => [
     : { to: "/requests", label: "My requests", icon: ClipboardList },
   { to: "/calendar", label: "Team calendar", icon: CalendarDays },
 ]);
+
+// One timer for the whole application: every 30 seconds while the tab is visible, and as soon as it is again.
+const visibility = useDocumentVisibility();
+const fetchNotifications = () => visibility.value === "visible" && void store.dispatch("notifications/fetch");
+useIntervalFn(fetchNotifications, 30_000);
+watch(visibility, fetchNotifications, { immediate: true });
 </script>
 
 <template>
@@ -21,7 +29,10 @@ const links = computed(() => [
     </a>
 
     <aside class="sticky top-0 hidden h-dvh flex-col gap-6 border-r bg-card p-4 md:flex">
-      <BrandMark class="px-1.5" />
+      <div class="flex items-center justify-between gap-2">
+        <BrandMark class="px-1.5" />
+        <NotificationBell />
+      </div>
       <nav aria-label="Main" class="flex flex-1 flex-col gap-1">
         <RouterLink
           v-for="link in links"
@@ -39,7 +50,10 @@ const links = computed(() => [
 
     <header class="sticky top-0 z-10 flex items-center justify-between border-b bg-card px-4 py-2.5 md:hidden">
       <BrandMark />
-      <div><UserMenu compact /></div>
+      <div class="flex items-center gap-1">
+        <NotificationBell />
+        <UserMenu compact />
+      </div>
     </header>
 
     <main id="main" class="min-w-0 px-4 pb-24 pt-6 md:px-8 md:pb-10 md:pt-8">

@@ -29,7 +29,7 @@ export function createAppRouter(store: Store<RootState>, history: RouterHistory 
             meta: { roles: ["REQUESTER"], title: "My requests" },
           },
           {
-            path: "admin/requests",
+            path: "admin/requests/:id?",
             name: "all-requests",
             component: () => import("@/views/AllRequestsView.vue"),
             meta: { roles: ["VALIDATOR"], title: "All requests" },

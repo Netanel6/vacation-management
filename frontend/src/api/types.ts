@@ -57,3 +57,23 @@ export interface VacationInput {
   endDate: string;
   reason: string;
 }
+
+export type { Person };
+
+export interface CalendarItem {
+  id: string;
+  requester: Person;
+  startDate: string;
+  endDate: string;
+  days: number;
+  status: "PENDING" | "APPROVED";
+  version: number;
+}
+
+export interface Notification {
+  id: string;
+  type: "REQUEST_SUBMITTED" | "REQUEST_APPROVED" | "REQUEST_REJECTED";
+  readAt: string | null;
+  createdAt: string;
+  request: { id: string; requester: Person; startDate: string; endDate: string; status: RequestStatus };
+}

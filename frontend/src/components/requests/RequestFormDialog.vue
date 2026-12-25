@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useStore } from "@/store";
+import CoverageInsight from "./CoverageInsight.vue";
 import DateRangeField from "./DateRangeField.vue";
 
 /** `request` is the one being edited; without it the form creates a new request. */
@@ -91,6 +92,12 @@ async function submit() {
           :start-error="errors.startDate"
           :end-error="errors.endDate"
           @change="setDates"
+        />
+        <CoverageInsight
+          v-if="form.startDate && form.endDate"
+          :start-date="form.startDate"
+          :end-date="form.endDate"
+          :requester-id="store.state.auth.user!.id"
         />
         <div class="space-y-2">
           <Label for="reason">Reason (optional)</Label>
