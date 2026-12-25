@@ -192,3 +192,20 @@ paths:
       responses:
         '200': { description: Requesters }
         '403': { description: Not a validator }
+  /calendar:
+    get:
+      x-handler: handlers/calendar#getRange
+      x-inputParser: handlers/calendar#parseRange
+      summary: The team's pending and approved vacations in a date range
+      parameters:
+        - { in: query, name: from, required: true, schema: { type: string, format: date } }
+        - { in: query, name: to, required: true, schema: { type: string, format: date }, description: Inclusive, at most 366 days after from }
+      responses:
+        '200': { description: Vacations, without reasons or decision comments }
+        '400': { description: Invalid range }
+  /calendar/export.ics:
+    get:
+      x-handler: handlers/calendar#exportIcs
+      summary: Approved leave as iCalendar (own for a Requester, the team's for a Validator)
+      responses:
+        '200': { description: 'text/calendar file' }
