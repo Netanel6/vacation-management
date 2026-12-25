@@ -10,17 +10,21 @@ interface Options {
 
 /** Calls the CEF handler the way the local server does. */
 export async function request(method: string, path: string, { body, token, headers = {} }: Options = {}) {
+  // Split like CEF's local server does: query values stay URL-encoded.
+  const [route, query = ""] = path.split("?");
   const response = await handler(
     {
       method,
-      path,
+      path: route,
       body: body === undefined ? null : typeof body === "string" ? body : JSON.stringify(body),
       pathParameters: {},
-      queryStringParameters: {},
+      queryStringParameters: Object.fromEntries(query.split("&").filter(Boolean).map((pair) => pair.split("="))),
       headers: token ? { ...headers, authorization: `Bearer ${token}` } : headers,
       version: "commonEvent",
     },
     {} as Context,
   );
-  return { status: response.statusCode, body: JSON.parse(response.body ?? "null") };
+  const type = String(response.headers?.["Content-Type"] ?? "");
+  const text = response.body ?? "null";
+  return { status: response.statusCode, headers: response.headers, body: type.includes("application/json") ? JSON.parse(text) : text };
 }

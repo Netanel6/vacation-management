@@ -26,7 +26,7 @@ describe("authentication", () => {
     const { status, body } = await login({ email: " Dana@Example.com ", password });
     expect(status).toBe(200);
     expect(body.user).toEqual(publicUser());
-    expect(await me(body.token)).toEqual({ status: 200, body: publicUser() });
+    expect(await me(body.token)).toMatchObject({ status: 200, body: publicUser() });
   });
 
   it("answers a wrong password and an unknown email identically", async () => {

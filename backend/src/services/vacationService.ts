@@ -5,7 +5,7 @@ import { User } from "../db/entities/User";
 import { VacationRequest } from "../db/entities/VacationRequest";
 import { todayIn } from "../domain/dates";
 import { AppError, forbidden, overlap, requestNotFound } from "../domain/errors";
-import type { Actor, RequestEventType } from "../domain/types";
+import type { Actor, RequestEventType, RequestStatus } from "../domain/types";
 import { assertValidDates, requireComment, requireOwner, requirePending, requireRole } from "../domain/vacationRules";
 import { toEventDto, toRequestDto } from "./vacationDto";
 
@@ -16,6 +16,13 @@ export interface VacationInput {
 }
 
 export type Decision = "APPROVED" | "REJECTED";
+
+export interface ListQuery {
+  status?: RequestStatus;
+  userId?: string;
+  page: number;
+  pageSize: number;
+}
 
 const today = () => todayIn(process.env.APP_TIME_ZONE ?? "Asia/Jerusalem");
 
@@ -132,6 +139,28 @@ export function decide(actor: Actor, id: string, decision: Decision, comment?: s
     await record(manager, id, actor, decision);
     return toRequestDto(await load(manager, id));
   });
+}
+
+/** Newest first. Cancelled requests are listed only when asked for by status. */
+async function list({ status, userId, page, pageSize }: ListQuery) {
+  const [requests, total] = await (await getDataSource()).getRepository(VacationRequest).findAndCount({
+    where: { status: status ?? Not("CANCELLED" as const), ...(userId && { requesterId: userId }) },
+    relations: { requester: true, decidedBy: true },
+    order: { createdAt: "DESC", id: "DESC" },
+    skip: (page - 1) * pageSize,
+    take: pageSize,
+  });
+  return { items: requests.map(toRequestDto), page, pageSize, total };
+}
+
+export function listMine(actor: Actor, query: Omit<ListQuery, "userId">) {
+  requireRole(actor, "REQUESTER");
+  return list({ ...query, userId: actor.id });
+}
+
+export function listAll(actor: Actor, query: ListQuery) {
+  requireRole(actor, "VALIDATOR");
+  return list(query);
 }
 
 export async function getById(actor: Actor, id: string) {

@@ -3,7 +3,7 @@ import { request } from "../support/request";
 
 describe("CEF entry", () => {
   it("answers health through CEF with a database query", async () => {
-    expect(await request("GET", "/health")).toEqual({ status: 200, body: { status: "ok" } });
+    expect(await request("GET", "/health")).toMatchObject({ status: 200, body: { status: "ok" } });
   });
 
   it("returns 404 for an unknown route", async () => {

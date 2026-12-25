@@ -4,6 +4,7 @@ import { registerHandlerRefs } from "commoneventframework";
 
 import * as __cef_handlers_auth from "../handlers/auth";
 import * as __cef_handlers_health from "../handlers/health";
+import * as __cef_handlers_users from "../handlers/users";
 import * as __cef_handlers_vacationRequests from "../handlers/vacationRequests";
 
 export class HandlerRegistry {
@@ -13,13 +14,18 @@ export class HandlerRegistry {
 			"handlers/auth#me": __cef_handlers_auth.me,
 			"handlers/auth#parseLogin": __cef_handlers_auth.parseLogin,
 			"handlers/health#getHealth": __cef_handlers_health.getHealth,
+			"handlers/users#list": __cef_handlers_users.list,
 			"handlers/vacationRequests#approve": __cef_handlers_vacationRequests.approve,
 			"handlers/vacationRequests#cancel": __cef_handlers_vacationRequests.cancel,
 			"handlers/vacationRequests#create": __cef_handlers_vacationRequests.create,
 			"handlers/vacationRequests#getOne": __cef_handlers_vacationRequests.getOne,
+			"handlers/vacationRequests#listAll": __cef_handlers_vacationRequests.listAll,
+			"handlers/vacationRequests#listMine": __cef_handlers_vacationRequests.listMine,
 			"handlers/vacationRequests#parseCreate": __cef_handlers_vacationRequests.parseCreate,
 			"handlers/vacationRequests#parseDecision": __cef_handlers_vacationRequests.parseDecision,
 			"handlers/vacationRequests#parseId": __cef_handlers_vacationRequests.parseId,
+			"handlers/vacationRequests#parseListAll": __cef_handlers_vacationRequests.parseListAll,
+			"handlers/vacationRequests#parseListMine": __cef_handlers_vacationRequests.parseListMine,
 			"handlers/vacationRequests#parseUpdate": __cef_handlers_vacationRequests.parseUpdate,
 			"handlers/vacationRequests#reject": __cef_handlers_vacationRequests.reject,
 			"handlers/vacationRequests#update": __cef_handlers_vacationRequests.update,

@@ -52,7 +52,34 @@ paths:
           description: User
         '401':
           description: Missing, invalid or expired token
+  # Declared before /vacation-requests/:id, which would otherwise match it.
+  /vacation-requests/mine:
+    get:
+      x-handler: handlers/vacationRequests#listMine
+      x-inputParser: handlers/vacationRequests#parseListMine
+      summary: My requests, newest first (Requester)
+      parameters:
+        - { in: query, name: status, schema: { type: string, enum: [PENDING, APPROVED, REJECTED, CANCELLED] }, description: Cancelled requests are listed only when asked for }
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+        - { in: query, name: pageSize, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+      responses:
+        '200': { description: One page of requests }
+        '400': { description: Invalid filter or page }
+        '403': { description: Not a requester }
   /vacation-requests:
+    get:
+      x-handler: handlers/vacationRequests#listAll
+      x-inputParser: handlers/vacationRequests#parseListAll
+      summary: All requests, newest first (Validator)
+      parameters:
+        - { in: query, name: status, schema: { type: string, enum: [PENDING, APPROVED, REJECTED, CANCELLED] }, description: Cancelled requests are listed only when asked for }
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+        - { in: query, name: pageSize, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+        - { in: query, name: userId, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: One page of requests }
+        '400': { description: Invalid filter or page }
+        '403': { description: Not a validator }
     post:
       x-handler: handlers/vacationRequests#create
       x-inputParser: handlers/vacationRequests#parseCreate
@@ -158,3 +185,10 @@ paths:
         '400': { description: Comment missing }
         '403': { description: Not a validator }
         '409': { description: Not pending or changed meanwhile }
+  /users:
+    get:
+      x-handler: handlers/users#list
+      summary: Requesters to filter by (Validator)
+      responses:
+        '200': { description: Requesters }
+        '403': { description: Not a validator }
