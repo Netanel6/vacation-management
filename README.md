@@ -2,7 +2,7 @@
 
 Request time off, approve it, and see on one calendar who is away.
 
-**Work in progress.** The backend is complete. In the frontend, the requester and validator journeys work, including team coverage and in-app notifications; the team calendar comes next.
+**Work in progress.** The backend is complete, and so are the requester and validator journeys and the team calendar. Review, screenshots and documentation come next.
 
 ## Requirements
 
