@@ -61,6 +61,8 @@ describe("submitting a request", () => {
     ["today, for one day", 0, 0, 201],
     ["a start in the past", -1, 2, 400],
     ["an end before the start", 5, 4, 400],
+    ["more than 366 days", 1, 367, 400],
+    ["a start more than two years ahead", 731, 731, 400],
   ])("handles %s", async (_name, from, to, status) => {
     expect((await create(range(from, to))).status).toBe(status);
   });
@@ -69,6 +71,7 @@ describe("submitting a request", () => {
     ["missing dates", {}],
     ["a date that does not exist", { startDate: "2031-02-30", endDate: "2031-03-02" }],
     ["a date-time", { startDate: `${day(3)}T10:00:00Z`, endDate: day(4) }],
+    ["a NUL character in the reason", { ...range(3, 4), reason: "a\u0000b" }],
     ["a long reason", { ...range(3, 4), reason: "x".repeat(501) }],
   ])("rejects %s", async (_name, body) => {
     expect(await create(body)).toMatchObject({ status: 400, body: { error: { code: "VALIDATION_FAILED" } } });
@@ -201,6 +204,52 @@ describe("deciding", () => {
     const responses = await Promise.all([approve(id), reject(id)]);
     expect(responses.map((r) => r.status).sort()).toEqual([200, 409]);
     expect((await get(id)).body.events).toHaveLength(2);
+  });
+});
+
+describe("rejection comment input", () => {
+  it("refuses a NUL character", async () => {
+    expect((await reject(await submitted(), { comment: "a\u0000b" })).status).toBe(400);
+  });
+});
+
+describe("deciding a request whose start has passed", () => {
+  it.each(["approve", "reject"] as const)("can still %s it", async (action) => {
+    const id = await stored(-3, 2);
+    expect((await (action === "approve" ? approve(id) : reject(id))).status).toBe(200);
+  });
+});
+
+describe("concurrency", () => {
+  it("leaves one consistent result when an edit meets an approval", async () => {
+    const id = await submitted();
+    const [edited, approved] = await Promise.all([edit(id, range(20, 22)), approve(id, maya.token, { version: 1 })]);
+    const { body } = await get(id);
+
+    if (approved.status === 200) {
+      expect(edited).toMatchObject({ status: 409, body: { error: { code: "NOT_PENDING" } } });
+      expect(body).toMatchObject({ status: "APPROVED", ...range(10, 12) });
+    } else {
+      expect(approved).toMatchObject({ status: 409, body: { error: { code: "STALE" } } });
+      expect(body).toMatchObject({ status: "PENDING", ...range(20, 22) });
+    }
+  });
+
+  it("answers OVERLAP when only the database constraint catches the conflict", async () => {
+    // A row inserted but not yet committed is invisible to the check, so the insert reaches the constraint.
+    const other = (await getDataSource()).createQueryRunner();
+    await other.connect();
+    await other.startTransaction();
+    try {
+      await other.manager.insert(VacationRequest, { requesterId: dana.id, ...range(10, 12), status: "PENDING" });
+      const pending = create(range(11, 13));
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await other.commitTransaction();
+      expect(await pending).toMatchObject({ status: 409, body: { error: { code: "OVERLAP" } } });
+    } finally {
+      if (other.isTransactionActive) await other.rollbackTransaction();
+      await other.release();
+    }
   });
 });
 

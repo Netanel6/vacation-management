@@ -147,7 +147,7 @@ paths:
   /vacation-requests/:id/approve:
     post:
       x-handler: handlers/vacationRequests#approve
-      x-inputParser: handlers/vacationRequests#parseDecision
+      x-inputParser: handlers/vacationRequests#parseApproval
       summary: Approve a pending request (Validator)
       parameters:
         - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
@@ -158,7 +158,6 @@ paths:
               type: object
               required: []
               properties:
-                comment: { type: string, maxLength: 500 }
                 version: { type: integer, description: Version the validator saw }
       responses:
         '200': { description: Approved }
@@ -167,7 +166,7 @@ paths:
   /vacation-requests/:id/reject:
     post:
       x-handler: handlers/vacationRequests#reject
-      x-inputParser: handlers/vacationRequests#parseDecision
+      x-inputParser: handlers/vacationRequests#parseRejection
       summary: Reject a pending request with a comment (Validator)
       parameters:
         - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
