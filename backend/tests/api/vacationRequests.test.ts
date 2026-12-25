@@ -2,9 +2,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { closeDataSource, getDataSource } from "../../src/db/dataSource";
 import { VacationRequest } from "../../src/db/entities/VacationRequest";
 import { addDays, todayIn } from "../../src/domain/dates";
-import type { RequestStatus, Role } from "../../src/domain/types";
-import { issueToken } from "../../src/services/tokens";
-import { createUser, resetData } from "../support/database";
+import type { RequestStatus } from "../../src/domain/types";
+import { resetData, signedIn } from "../support/database";
 import { request } from "../support/request";
 
 const today = todayIn("Asia/Jerusalem");
@@ -16,18 +15,14 @@ let dana: { id: string; token: string };
 let omer: { id: string; token: string };
 let maya: { id: string; token: string };
 
-async function signedIn(name: string, role: Role = "REQUESTER") {
-  const { id } = await createUser(await getDataSource(), name, role);
-  return { id, token: issueToken(id) };
-}
-
 beforeAll(async () => void (await getDataSource()));
 afterAll(closeDataSource);
 beforeEach(async () => {
   await resetData(await getDataSource());
-  dana = await signedIn("dana");
-  omer = await signedIn("omer");
-  maya = await signedIn("maya", "VALIDATOR");
+  const dataSource = await getDataSource();
+  dana = await signedIn(dataSource, "dana");
+  omer = await signedIn(dataSource, "omer");
+  maya = await signedIn(dataSource, "maya", "VALIDATOR");
 });
 
 const create = (body: unknown, token = dana.token) => request("POST", "/vacation-requests", { body, token });

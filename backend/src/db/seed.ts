@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { hash } from "bcryptjs";
 import { loadEnv } from "commoneventframework";
 import { addDays, todayIn } from "../domain/dates";
+import { notifyRequester, notifyValidators } from "../services/notificationService";
 import type { RequestStatus, Role } from "../domain/types";
 import { createDataSource } from "./dataSource";
 import { RequestEvent } from "./entities/RequestEvent";
@@ -67,6 +68,8 @@ async function main() {
           decidedAt: decided ? new Date() : null,
         });
         await manager.save(RequestEvent, { requestId: request.id, actorId: requester.id, type: "SUBMITTED" });
+        if (status === "PENDING") await notifyValidators(manager, request.id);
+        if (status === "APPROVED" || status === "REJECTED") await notifyRequester(manager, requester.id, request.id, status);
         if (status !== "PENDING") {
           await manager.save(RequestEvent, {
             requestId: request.id,

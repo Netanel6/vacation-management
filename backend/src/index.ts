@@ -57,7 +57,7 @@ export async function handler(event: LambdaEvent, context: Context): Promise<API
     return "statusCode" in result ? (result as APIGatewayProxyStructuredResultV2) : new Response(200, result);
   } catch (error) {
     if (error instanceof AppError) return errorResponse(error.status, error.code, error.message, error.fields);
-    if (error instanceof URIError) return errorResponse(400, "BAD_REQUEST", "Malformed request path");
+    if (error instanceof URIError) return errorResponse(400, "BAD_REQUEST", "Malformed request URL");
     console.error("unhandled request error", error);
     return errorResponse(500, "INTERNAL_ERROR", "Something went wrong");
   }
