@@ -2,13 +2,53 @@ openapi: 3.0.3
 info:
   title: Vacation Management API
   version: 0.1.0
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+security:
+  - bearer: []
 paths:
   /health:
     get:
       x-handler: handlers/health#getHealth
       summary: Service and database status
+      security: []
       responses:
         '200':
           description: The database answers
         '503':
           description: The database is unreachable
+  /auth/login:
+    post:
+      x-handler: handlers/auth#login
+      x-inputParser: handlers/auth#parseLogin
+      summary: Exchange email and password for a token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: Token and user
+        '400':
+          description: Missing or invalid fields
+        '401':
+          description: Wrong email or password
+  /auth/me:
+    get:
+      x-handler: handlers/auth#me
+      summary: The signed-in user
+      responses:
+        '200':
+          description: User
+        '401':
+          description: Missing, invalid or expired token
