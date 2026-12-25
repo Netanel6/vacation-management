@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.log
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+
+# Local working notes and the assignment document
+docs/dev/
+docs/*.docx

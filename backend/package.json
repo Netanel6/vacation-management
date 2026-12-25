@@ -1,0 +1,28 @@
+{
+  "name": "vacation-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "commoneventframework": "^1.0.21",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^1.1.4"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.166",
+    "@types/node": "^24.19.5",
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "dev": "tsc && cp src/root.yaml dist/ && node dist/index.js --local 8888",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && cef-build",
+    "gen": "node node_modules/commoneventframework/dist/script/generateHandlerRegistry.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  }
+}
