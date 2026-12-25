@@ -11,7 +11,8 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "screenshots": "node e2e/screenshots.mjs"
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^6.0.0",
@@ -35,6 +36,7 @@
     "@vitejs/plugin-vue": "^6.1.2",
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "^4.3.5",
     "typescript": "5.9",
     "vite": "^8.4.6",
