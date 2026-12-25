@@ -92,8 +92,8 @@ async function main() {
             createdAt: closedAt,
           });
         }
-        await manager.update(Notification, { requestId: request.id, type: "SUBMITTED" }, { createdAt: submittedAt });
-        if (decided) await manager.update(Notification, { requestId: request.id, type: status }, { createdAt: closedAt });
+        // A request has one kind of notification: validators while pending, the requester once decided.
+        await manager.update(Notification, { requestId: request.id }, { createdAt: status === "PENDING" ? submittedAt : closedAt });
       }
       console.log(`Seeded ${users.length} users and ${REQUESTS.length} requests`);
     });
