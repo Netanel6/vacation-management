@@ -6,6 +6,7 @@ import { toast } from "vue-sonner";
 import { ApiError } from "@/api/client";
 import { exportCalendar } from "@/api/requests";
 import type { RequestStatus } from "@/api/types";
+import CoverageInsight from "@/components/requests/CoverageInsight.vue";
 import ListPagination from "@/components/requests/ListPagination.vue";
 import RequestDetailsSheet from "@/components/requests/RequestDetailsSheet.vue";
 import RequestFormDialog from "@/components/requests/RequestFormDialog.vue";
@@ -200,6 +201,12 @@ const pending = computed(() => (list.value.selected?.status === "PENDING" ? list
     @close="close"
     @retry="loadSelected"
   >
+    <CoverageInsight
+      v-if="pending"
+      :start-date="pending.startDate"
+      :end-date="pending.endDate"
+      :requester-id="pending.requester.id"
+    />
     <template v-if="pending" #actions>
       <Button variant="outline" class="bg-card text-destructive" @click="confirmingCancel = true">Cancel request</Button>
       <Button @click="startEdit">Edit</Button>

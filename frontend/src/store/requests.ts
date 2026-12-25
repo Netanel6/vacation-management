@@ -1,7 +1,7 @@
-import type { Module } from "vuex";
+import type { Commit, Module } from "vuex";
 import { ApiError } from "@/api/client";
 import * as api from "@/api/requests";
-import type { RequestDetails, VacationInput, VacationRequest } from "@/api/types";
+import type { Page, Person, RequestDetails, VacationInput, VacationRequest } from "@/api/types";
 
 export interface RequestsState {
   items: VacationRequest[];
@@ -11,6 +11,8 @@ export interface RequestsState {
   error: string | null;
   selected: RequestDetails | null;
   selectedError: string | null;
+  /** The people a validator can filter by. */
+  requesters: Person[];
 }
 
 const initialState = (): RequestsState => ({
@@ -21,6 +23,7 @@ const initialState = (): RequestsState => ({
   error: null,
   selected: null,
   selectedError: null,
+  requesters: [],
 });
 
 const messageOf = (error: unknown) => (error instanceof ApiError ? error.message : "Something went wrong");
@@ -29,6 +32,17 @@ export function createRequestsModule(): Module<RequestsState, unknown> {
   // Only the answer to the latest question may change the screen.
   let listCall = 0;
   let detailsCall = 0;
+
+  async function loadList(commit: Commit, ask: () => Promise<Page<VacationRequest>>) {
+    const call = ++listCall;
+    commit("listPending");
+    try {
+      const page = await ask();
+      if (call === listCall) commit("listLoaded", page);
+    } catch (error) {
+      if (call === listCall) commit("listFailed", messageOf(error));
+    }
+  }
 
   return {
     namespaced: true,
@@ -49,6 +63,9 @@ export function createRequestsModule(): Module<RequestsState, unknown> {
       listFailed(state, message: string) {
         Object.assign(state, { items: [], total: 0, loading: false, error: message });
       },
+      requestersLoaded(state, requesters: Person[]) {
+        state.requesters = requesters;
+      },
       selected(state, request: RequestDetails | null) {
         state.selected = request;
         state.selectedError = null;
@@ -58,14 +75,18 @@ export function createRequestsModule(): Module<RequestsState, unknown> {
       },
     },
     actions: {
-      async fetchMine({ commit }, query: api.ListQuery) {
-        const call = ++listCall;
-        commit("listPending");
+      fetchMine({ commit }, query: api.ListQuery) {
+        return loadList(commit, () => api.listMine(query));
+      },
+      fetchAll({ commit }, query: api.ListQuery & { userId?: string }) {
+        return loadList(commit, () => api.listAll(query));
+      },
+      async fetchRequesters({ commit, state }) {
+        if (state.requesters.length) return;
         try {
-          const page = await api.listMine(query);
-          if (call === listCall) commit("listLoaded", page);
-        } catch (error) {
-          if (call === listCall) commit("listFailed", messageOf(error));
+          commit("requestersLoaded", await api.listRequesters());
+        } catch {
+          // Only the name filter is affected; the list reports its own errors, and the next visit retries.
         }
       },
       async fetchOne({ commit, state }, id: string) {
@@ -88,6 +109,12 @@ export function createRequestsModule(): Module<RequestsState, unknown> {
       },
       cancel(_context, id: string) {
         return api.cancelRequest(id);
+      },
+      approve(_context, { id, version }: { id: string; version: number }) {
+        return api.approveRequest(id, version);
+      },
+      reject(_context, { id, version, comment }: { id: string; version: number; comment: string }) {
+        return api.rejectRequest(id, version, comment);
       },
     },
   };

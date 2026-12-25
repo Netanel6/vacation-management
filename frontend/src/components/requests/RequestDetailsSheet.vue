@@ -7,7 +7,7 @@ import { formatDays, formatMoment, formatRange } from "@/lib/dates";
 import RequestTimeline from "./RequestTimeline.vue";
 import StatusBadge from "./StatusBadge.vue";
 
-defineProps<{ open: boolean; request: RequestDetails | null; error: string | null }>();
+defineProps<{ open: boolean; request: RequestDetails | null; error: string | null; showRequester?: boolean }>();
 const emit = defineEmits<{ close: []; retry: [] }>();
 </script>
 
@@ -19,6 +19,7 @@ const emit = defineEmits<{ close: []; retry: [] }>();
           {{ request ? formatRange(request.startDate, request.endDate) : "Request details" }}
         </SheetTitle>
         <SheetDescription>
+          <template v-if="request && showRequester"><bdi>{{ request.requester.fullName }}</bdi>, </template>
           {{ request ? formatDays(request.days) : "Dates, status and history of this request" }}
         </SheetDescription>
       </SheetHeader>
@@ -52,6 +53,7 @@ const emit = defineEmits<{ close: []; retry: [] }>();
             </dd>
           </div>
         </dl>
+        <slot />
         <section>
           <h3 class="mb-3 text-sm font-semibold">History</h3>
           <RequestTimeline :events="request.events" />
