@@ -7,6 +7,7 @@ import { todayIn } from "../domain/dates";
 import { AppError, forbidden, overlap, requestNotFound } from "../domain/errors";
 import type { Actor, RequestEventType, RequestStatus } from "../domain/types";
 import { assertValidDates, requireComment, requireOwner, requirePending, requireRole } from "../domain/vacationRules";
+import { notifyRequester, notifyValidators } from "./notificationService";
 import { toEventDto, toRequestDto } from "./vacationDto";
 
 export interface VacationInput {
@@ -85,6 +86,7 @@ export function create(actor: Actor, input: VacationInput) {
     await assertNoOverlap(manager, actor.id, input);
     const { id } = await manager.save(VacationRequest, { ...input, requesterId: actor.id, status: "PENDING" as const });
     await record(manager, id, actor, "SUBMITTED");
+    await notifyValidators(manager, id);
     return toRequestDto(await load(manager, id));
   });
 }
@@ -137,6 +139,7 @@ export function decide(actor: Actor, id: string, decision: Decision, comment?: s
       Object.assign(request, { status: decision, decisionComment, decidedById: actor.id, decidedAt: new Date() }),
     );
     await record(manager, id, actor, decision);
+    await notifyRequester(manager, request.requesterId, id, decision);
     return toRequestDto(await load(manager, id));
   });
 }

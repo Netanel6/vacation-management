@@ -209,3 +209,25 @@ paths:
       summary: Approved leave as iCalendar (own for a Requester, the team's for a Validator)
       responses:
         '200': { description: 'text/calendar file' }
+  /notifications:
+    get:
+      x-handler: handlers/notifications#list
+      summary: My latest 20 notifications and the unread count
+      responses:
+        '200': { description: Notifications }
+  /notifications/read:
+    post:
+      x-handler: handlers/notifications#read
+      x-inputParser: handlers/notifications#parseRead
+      summary: Mark my notifications as read
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: []
+              properties:
+                ids: { type: array, maxItems: 100, items: { type: string, format: uuid }, description: All of them when absent }
+      responses:
+        '200': { description: The remaining unread count }
+        '400': { description: Invalid ids }
