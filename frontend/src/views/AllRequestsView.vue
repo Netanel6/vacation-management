@@ -28,6 +28,7 @@ const FILTERS: { value?: RequestStatus; label: string }[] = [
   { value: "CANCELLED", label: "Cancelled" },
 ];
 const EVERYONE = "everyone";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const store = useStore();
 const route = useRoute();
@@ -36,7 +37,8 @@ const list = computed(() => store.state.requests);
 
 // The URL holds the filters, the page and the open request, so each of them can be linked and survives a reload.
 const status = computed(() => FILTERS.find((filter) => filter.value && filter.value === route.query.status)?.value);
-const userId = computed(() => (typeof route.query.user === "string" ? route.query.user : undefined));
+// Anything that is not an id is ignored, so a mistyped link still shows the list.
+const userId = computed(() => (typeof route.query.user === "string" && UUID.test(route.query.user) ? route.query.user : undefined));
 const page = computed(() => Math.max(1, Math.trunc(Number(route.query.page)) || 1));
 const selectedId = computed(() => (typeof route.params.id === "string" ? route.params.id : ""));
 const userName = computed(() => list.value.requesters.find((person) => person.id === userId.value)?.fullName);
@@ -58,7 +60,7 @@ const current = (): Filters => ({ status: status.value, user: userId.value, page
 const go = (query: Filters, id = "") =>
   router.push({
     name: "all-requests",
-    params: { id },
+    params: id ? { id } : {},
     query: { status: query.status, user: query.user, page: query.page && query.page > 1 ? query.page : undefined },
   });
 const open = (id: string) => go(current(), id);
@@ -69,6 +71,9 @@ function refresh() {
   void load();
   void loadSelected();
 }
+
+// Following a notification means something changed, so what is behind the sheet is stale too.
+watch(() => store.state.notifications.followed, refresh);
 
 const pending = computed(() => (list.value.selected?.status === "PENDING" ? list.value.selected : null));
 </script>
@@ -144,7 +149,7 @@ const pending = computed(() => (list.value.selected?.status === "PENDING" ? list
       <li v-for="request in list.items" :key="request.id">
         <button
           type="button"
-          class="flex w-full items-center gap-3 px-4 py-3.5 text-left outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"
+          class="flex w-full items-center gap-3 px-4 py-3.5 text-left outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring"
           @click="open(request.id)"
         >
           <span class="min-w-0 flex-1 sm:grid sm:grid-cols-[12rem_1fr] sm:items-center sm:gap-4">

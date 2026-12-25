@@ -98,10 +98,10 @@ async function submit() {
           @change="setDates"
         />
         <CoverageInsight
-          v-if="form.startDate && form.endDate"
+          v-if="form.startDate && form.endDate && store.state.auth.user"
           :start-date="form.startDate"
           :end-date="form.endDate"
-          :requester-id="store.state.auth.user!.id"
+          :requester-id="store.state.auth.user.id"
         />
         <div class="space-y-2">
           <Label for="reason">Reason (optional)</Label>

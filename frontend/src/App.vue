@@ -5,5 +5,5 @@ import { Toaster } from "@/components/ui/sonner";
 
 <template>
   <RouterView />
-  <Toaster theme="light" position="top-center" rich-colors />
+  <Toaster theme="light" position="bottom-left" :mobile-offset="{ bottom: '5rem' }" rich-colors />
 </template>

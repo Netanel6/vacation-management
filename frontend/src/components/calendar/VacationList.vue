@@ -13,7 +13,7 @@ const emit = defineEmits<{ open: [item: CalendarItem] }>();
     <li v-for="item in items" :key="item.id">
       <button
         type="button"
-        class="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"
+        class="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring"
         @click="emit('open', item)"
       >
         <span class="min-w-0">

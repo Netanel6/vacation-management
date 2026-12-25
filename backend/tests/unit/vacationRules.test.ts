@@ -17,6 +17,13 @@ describe("date rules", () => {
     expect(() => assertValidDates("2030-03-12", "2030-03-11", today)).toThrow(expect.objectContaining({ code: "INVALID_DATES" }));
   });
 
+  it("limits how long and how far ahead a vacation can be", () => {
+    expect(() => assertValidDates(today, "2031-03-10", today)).not.toThrow(); // 366 days
+    expect(() => assertValidDates(today, "2031-03-11", today)).toThrow(expect.objectContaining({ code: "INVALID_DATES" }));
+    expect(() => assertValidDates("2032-03-09", "2032-03-09", today)).not.toThrow(); // 730 days ahead
+    expect(() => assertValidDates("2032-03-10", "2032-03-10", today)).toThrow(expect.objectContaining({ code: "INVALID_DATES" }));
+  });
+
   it("takes today from the business time zone, not the server", () => {
     const lateEveningUtc = new Date("2030-03-09T23:30:00Z");
     expect(todayIn("Asia/Jerusalem", lateEveningUtc)).toBe("2030-03-10");

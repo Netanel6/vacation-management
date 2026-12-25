@@ -90,7 +90,7 @@ async function decide(action: "approve" | "reject") {
             :aria-invalid="Boolean(commentError)"
             aria-describedby="rejection-comment-error"
           />
-          <p id="rejection-comment-error" class="text-sm text-destructive">{{ commentError }}</p>
+          <p id="rejection-comment-error" role="alert" class="text-sm text-destructive">{{ commentError }}</p>
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" class="bg-card" @click="rejecting = false">Keep pending</Button>

@@ -8,24 +8,29 @@ export interface NotificationsState {
   /** True until the first answer. */
   loading: boolean;
   failed: boolean;
+  /** Counts opened notifications, so the list behind one can refetch. */
+  followed: number;
 }
 
-const initialState = (): NotificationsState => ({ items: [], unreadCount: 0, loading: true, failed: false });
+const initialState = (): NotificationsState => ({ items: [], unreadCount: 0, loading: true, failed: false, followed: 0 });
 
 export function createNotificationsModule(): Module<NotificationsState, unknown> {
-  // An answer to a question asked before sign-out must not reach the next person.
-  let session = 0;
+  // Only the answer to the latest question counts: an older one may predate "mark as read" or a sign-out.
+  let latest = 0;
 
   return {
     namespaced: true,
     state: initialState,
     mutations: {
       reset(state) {
-        session++;
+        latest++;
         Object.assign(state, initialState());
       },
       loaded(state, { items, unreadCount }: { items: Notification[]; unreadCount: number }) {
         Object.assign(state, { items, unreadCount, loading: false, failed: false });
+      },
+      followed(state) {
+        state.followed++;
       },
       failed(state) {
         Object.assign(state, { loading: false, failed: true });
@@ -33,13 +38,13 @@ export function createNotificationsModule(): Module<NotificationsState, unknown>
     },
     actions: {
       async fetch({ commit }) {
-        const asked = session;
+        const asked = ++latest;
         try {
           const answer = await api.listNotifications();
-          if (asked === session) commit("loaded", answer);
+          if (asked === latest) commit("loaded", answer);
         } catch {
           // The last known list stays on screen; the next refresh tries again.
-          if (asked === session) commit("failed");
+          if (asked === latest) commit("failed");
         }
       },
       /** Marks the given notifications, or all of them, then reads the list again. */

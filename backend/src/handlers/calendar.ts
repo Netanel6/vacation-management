@@ -2,11 +2,11 @@ import type { CommonEvent } from "commoneventframework/dist/types/commonEvent";
 import { z } from "zod";
 import type { Actor } from "../domain/types";
 import { parseQuery } from "../http/parse";
+import { isoDate } from "../http/schemas";
 import { listVacations } from "../services/calendarService";
 import { exportApproved } from "../services/exportService";
 
-const date = z.iso.date("Use a real date in the format YYYY-MM-DD");
-const range = z.object({ from: date, to: date });
+const range = z.object({ from: isoDate, to: isoDate });
 
 export const parseRange = (event: CommonEvent) => parseQuery(range, event);
 

@@ -11,6 +11,8 @@ const emit = defineEmits<{ change: [startDate: string, endDate: string] }>();
 
 const open = ref(false);
 const min = businessToday();
+// The server refuses a start further ahead than two years.
+const max = min.add({ days: 730 });
 const range = shallowRef<{ start: DateValue | undefined; end: DateValue | undefined }>({ start: undefined, end: undefined });
 
 // The calendar opens on the chosen dates, and a half-made selection is dropped when it closes.
@@ -46,29 +48,30 @@ const boxes = computed(() => [
       <div v-for="box in boxes" :key="box.id" class="space-y-2">
         <span :id="`${box.id}-label`" class="block text-sm font-medium">{{ box.label }}</span>
         <PopoverTrigger
-          :id="box.id"
           type="button"
-          class="flex h-11 w-full items-center gap-2 rounded-md border border-input bg-card px-3 text-sm tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+          class="flex h-11 w-full items-center gap-2 rounded-md border border-input bg-card px-3 text-sm tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring aria-invalid:border-destructive"
           :aria-invalid="Boolean(box.error)"
-          :aria-labelledby="`${box.id}-label ${box.id}`"
+          :aria-describedby="box.error ? `${box.id}-error` : undefined"
+          :aria-labelledby="`${box.id}-label ${box.id}-value`"
         >
           <CalendarDays class="size-4 text-muted-foreground" aria-hidden="true" />
-          <span :class="!box.value && 'text-muted-foreground'">{{ box.value ? formatDate(box.value) : "Choose" }}</span>
+          <span :id="`${box.id}-value`" :class="!box.value && 'text-muted-foreground'">{{ box.value ? formatDate(box.value) : "Choose" }}</span>
         </PopoverTrigger>
-        <p v-if="box.error" class="text-sm text-destructive">{{ box.error }}</p>
+        <p v-if="box.error" :id="`${box.id}-error`" role="alert" class="text-sm text-destructive">{{ box.error }}</p>
       </div>
     </PopoverAnchor>
-    <PopoverContent class="w-auto p-0" align="start">
+    <PopoverContent class="max-h-(--reka-popover-content-available-height) w-auto overflow-y-auto p-0" align="start">
       <RangeCalendar
         :model-value="range"
         :min-value="min"
+        :max-value="max"
         :default-placeholder="range.start ?? min"
         :week-starts-on="0"
         locale="en-GB"
         initial-focus
         @update:model-value="pick"
       />
-      <p class="border-t px-3 py-2 text-xs text-muted-foreground">
+      <p class="w-0 min-w-full border-t px-3 py-2 text-xs text-muted-foreground">
         Choose the first day, then the last. For one day, choose it twice.
       </p>
     </PopoverContent>

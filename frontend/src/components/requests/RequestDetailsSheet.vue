@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDays, formatMoment, formatRange } from "@/lib/dates";
+import { rescueFocus } from "@/lib/focus";
 import RequestTimeline from "./RequestTimeline.vue";
 import StatusBadge from "./StatusBadge.vue";
 
@@ -13,7 +14,7 @@ const emit = defineEmits<{ close: []; retry: [] }>();
 
 <template>
   <Sheet :open="open" @update:open="!$event && emit('close')">
-    <SheetContent class="w-full gap-0 overflow-y-auto bg-card sm:max-w-md">
+    <SheetContent class="w-full gap-0 overflow-y-auto bg-card sm:max-w-md" @close-auto-focus="rescueFocus">
       <SheetHeader class="border-b p-5">
         <SheetTitle class="text-lg">
           {{ request ? formatRange(request.startDate, request.endDate) : "Request details" }}

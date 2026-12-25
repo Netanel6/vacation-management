@@ -4,25 +4,21 @@ import { z } from "zod";
 import { requestNotFound } from "../domain/errors";
 import type { Actor } from "../domain/types";
 import { parseBody, parseQuery } from "../http/parse";
+import { isoDate, text } from "../http/schemas";
 import * as vacations from "../services/vacationService";
 
-const date = z.iso.date("Use a real date in the format YYYY-MM-DD");
-
 const vacation = z.object({
-  startDate: date,
-  endDate: date,
-  reason: z
-    .string()
+  startDate: isoDate,
+  endDate: isoDate,
+  reason: text()
     .trim()
     .max(500, "Use at most 500 characters")
     .nullish()
     .transform((value) => value || null),
 });
 
-const decision = z.object({
-  comment: z.string().max(500, "Use at most 500 characters").nullish(),
-  version: z.number().int().positive().optional(),
-});
+const approval = z.object({ version: z.number().int().positive().optional() });
+const rejection = approval.extend({ comment: text().max(500, "Use at most 500 characters").nullish() });
 
 const listQuery = z.object({
   status: z.enum(["PENDING", "APPROVED", "REJECTED", "CANCELLED"], "Unknown status").optional(),
@@ -43,11 +39,13 @@ export const parseListAll = (event: CommonEvent) => parseQuery(listAllQuery, eve
 export const parseCreate = (event: CommonEvent) => parseBody(vacation, event.body);
 export const parseId = (event: CommonEvent) => ({ id: idOf(event) });
 export const parseUpdate = (event: CommonEvent) => ({ id: idOf(event), data: parseBody(vacation, event.body) });
-export const parseDecision = (event: CommonEvent) => ({ id: idOf(event), ...parseBody(decision, event.body) });
+export const parseApproval = (event: CommonEvent) => ({ id: idOf(event), ...parseBody(approval, event.body) });
+export const parseRejection = (event: CommonEvent) => ({ id: idOf(event), ...parseBody(rejection, event.body) });
 
 type Id = ReturnType<typeof parseId>;
 type Update = ReturnType<typeof parseUpdate>;
-type Decide = ReturnType<typeof parseDecision>;
+type Approve = ReturnType<typeof parseApproval>;
+type Reject = ReturnType<typeof parseRejection>;
 
 export function listMine(query: ReturnType<typeof parseListMine>, _event: CommonEvent, actor: Actor) {
   return vacations.listMine(actor, query);
@@ -73,10 +71,10 @@ export function cancel({ id }: Id, _event: CommonEvent, actor: Actor) {
   return vacations.cancel(actor, id);
 }
 
-export function approve({ id, version }: Decide, _event: CommonEvent, actor: Actor) {
+export function approve({ id, version }: Approve, _event: CommonEvent, actor: Actor) {
   return vacations.decide(actor, id, "APPROVED", undefined, version);
 }
 
-export function reject({ id, comment, version }: Decide, _event: CommonEvent, actor: Actor) {
+export function reject({ id, comment, version }: Reject, _event: CommonEvent, actor: Actor) {
   return vacations.decide(actor, id, "REJECTED", comment ?? undefined, version);
 }
