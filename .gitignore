@@ -13,3 +13,7 @@ coverage/
 # Local working notes and the assignment document
 docs/dev/
 docs/*.docx
+
+# IDE folders created by opening a subfolder on its own; open the repository root instead
+backend/.idea/
+frontend/.idea/
