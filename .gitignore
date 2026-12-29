@@ -17,3 +17,4 @@ docs/*.docx
 # IDE folders created by opening a subfolder on its own; open the repository root instead
 backend/.idea/
 frontend/.idea/
+.idea/workspace.xml
