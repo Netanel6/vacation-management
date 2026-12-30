@@ -18,3 +18,4 @@ docs/*.docx
 backend/.idea/
 frontend/.idea/
 .idea/workspace.xml
+.idea/vcs.xml
